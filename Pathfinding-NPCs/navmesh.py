@@ -26,3 +26,13 @@ class NavMesh:
                         vecinos[(nx, ny)] = costo
                         
                 self.graph[(x, y)] = vecinos
+
+    def agregar_obstaculo(self, x, y):
+        """Bloquea un nodo eliminando sus conexiones para simular un muro (Entorno Dinámico)."""
+        if (x, y) in self.graph:
+            # 1. Quitamos las conexiones de los vecinos hacia este nodo
+            for vecino in self.graph[(x, y)]:
+                if (x, y) in self.graph[vecino]:
+                    del self.graph[vecino][(x, y)]
+            # 2. Vaciamos las conexiones desde este nodo (lo aislamos)
+            self.graph[(x, y)] = {}

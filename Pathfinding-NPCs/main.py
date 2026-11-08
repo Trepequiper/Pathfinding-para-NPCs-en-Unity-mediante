@@ -4,28 +4,37 @@ from navmesh import NavMesh
 from astar import calcular_ruta_astar
 
 def main():
-    print("--- Fase 1: Generación de NavMesh ---")
     malla = NavMesh(40, 40)
-    print(f"✅ Malla generada con éxito ({len(malla.graph)} nodos).")
-    
-    print("\n--- Fase 2: Prueba del Motor A* ---")
     inicio = (0, 0)
     meta = (39, 39)
     
-    print(f"Buscando ruta óptima desde {inicio} hasta {meta}...")
+    print("--- Fase 1 y 2: Ruta original ---")
+    camino_original = calcular_ruta_astar(malla, inicio, meta)
+    print(f"✅ Ruta original en línea recta: {len(camino_original)} pasos.")
     
-    # Medimos el tiempo de ejecución para tu justificación de rendimiento (ABET 4)
+    print("\n--- Fase 3: Entorno Dinámico (Obstáculos en tiempo real) ---")
+    print("⚠️ ¡Alerta! Un obstáculo dinámico acaba de bloquear el centro del mapa...")
+    
+    # Creamos una "pared" en el medio de la diagonal original (del nodo 15 al 25)
+    for i in range(15, 26):
+        malla.agregar_obstaculo(i, i)       # Bloquea la diagonal
+        malla.agregar_obstaculo(i, i+1)     # Engrosa el muro
+        malla.agregar_obstaculo(i+1, i)     # Engrosa el muro
+        
+    print("🔄 Recalculando nueva ruta óptima...")
+    
     start_time = time.time()
-    camino = calcular_ruta_astar(malla, inicio, meta)
+    camino_nuevo = calcular_ruta_astar(malla, inicio, meta)
     end_time = time.time()
     
-    if camino:
-        print(f"✅ Ruta encontrada en {(end_time - start_time):.5f} segundos.")
-        print(f"✅ Nodos recorridos: {len(camino)}")
-        print("Primeros 5 pasos:", camino[:5])
-        print("Últimos 5 pasos:", camino[-5:])
+    if camino_nuevo:
+        print(f"✅ ¡Ruta recalculada con éxito! (Tiempo: {(end_time - start_time):.5f} seg)")
+        print(f"✅ Nuevos nodos recorridos: {len(camino_nuevo)} (tuvo que dar un rodeo)")
+        print("\nComparativa en el tramo bloqueado (pasos 15 al 20):")
+        print(f"Original: {camino_original[15:20]}")
+        print(f"Nueva   : {camino_nuevo[15:20]} <- ¡Mira cómo cambia las coordenadas para evadir!")
     else:
-        print("❌ No se encontró una ruta posible.")
+        print("❌ No hay ruta posible, el NPC está atrapado.")
 
 if __name__ == "__main__":
     main()
